@@ -1,13 +1,19 @@
-# Neovim.app: shows up in Finder's "Open With" for text files and opens them
-# in Neovim in a new window of your terminal (lib/apps). To make it the default
-# for a type, use Get Info > Open with > Change All.
+# Neovim.app: opens a file in Neovim in a new window of your terminal
+# (lib/apps). It shows up in Finder's "Open With" for any text file. It
+# claims the extensions lib/apps/extensions.nix gives it, and imports a type
+# for them: a handler can only be set for a declared type, and macOS declares
+# none for extensions such as rs or nix. A type macOS declares wins over it.
 { lib, pkgs, ... }:
 let
-  inherit (import ../../../lib/apps) terminal;
+  apps = import ../../../lib/apps;
+  inherit (apps) terminal;
+  inherit (apps.catalog.neovim) bundleId;
+  extensions = lib.attrNames (lib.filterAttrs (_: name: name == "neovim") apps.extensions);
+
   info = {
     CFBundleName = "Neovim";
     CFBundleDisplayName = "Neovim";
-    CFBundleIdentifier = "com.romaingrx.neovim";
+    CFBundleIdentifier = bundleId;
     CFBundleExecutable = "Neovim";
     CFBundleIconFile = "nvim";
     CFBundlePackageType = "APPL";
@@ -20,6 +26,20 @@ let
         CFBundleTypeRole = "Editor";
         LSHandlerRank = "Alternate";
         LSItemContentTypes = [ "public.text" ];
+      }
+      {
+        CFBundleTypeName = "Source code";
+        CFBundleTypeRole = "Editor";
+        LSHandlerRank = "Alternate";
+        CFBundleTypeExtensions = extensions;
+      }
+    ];
+    UTImportedTypeDeclarations = [
+      {
+        UTTypeIdentifier = "${bundleId}.source-code";
+        UTTypeDescription = "Source code";
+        UTTypeConformsTo = [ "public.source-code" ];
+        UTTypeTagSpecification."public.filename-extension" = extensions;
       }
     ];
   };
