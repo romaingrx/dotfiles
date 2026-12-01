@@ -8,6 +8,7 @@ let
 in
 {
   imports = [
+    ./default-apps.nix
     ./homebrew.nix
     ./neovim-app
     ./orbstack.nix

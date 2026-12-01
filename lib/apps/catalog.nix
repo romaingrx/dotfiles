@@ -18,6 +18,10 @@
     bundleId = "com.apple.Terminal";
     run = ./run/terminal-app.applescript;
   };
+  neovim = {
+    category = "editor";
+    bundleId = "com.romaingrx.neovim";
+  };
   cursor = {
     category = "editor";
     bundleId = "com.todesktop.230313mzl4w4u92";
