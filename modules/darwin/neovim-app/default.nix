@@ -1,13 +1,14 @@
 # Neovim.app: opens a file in Neovim in a new window of your terminal
 # (lib/apps). It shows up in Finder's "Open With" for any text file. It
-# claims the extensions lib/apps/files.nix gives it, and imports a type for
-# them: a handler can only be set for a declared type, and macOS declares none
-# for extensions such as rs or nix. A type macOS declares wins over this one.
+# claims the extensions lib/apps/extensions.nix gives it, and imports a type
+# for them: a handler can only be set for a declared type, and macOS declares
+# none for extensions such as rs or nix. A type macOS declares wins over it.
 { lib, pkgs, ... }:
 let
-  inherit (import ../../../lib/apps) catalog files terminal;
-  extensions = files.neovim;
-  inherit (catalog.neovim) bundleId;
+  apps = import ../../../lib/apps;
+  inherit (apps) terminal;
+  inherit (apps.catalog.neovim) bundleId;
+  extensions = lib.attrNames (lib.filterAttrs (_: name: name == "neovim") apps.extensions);
 
   info = {
     CFBundleName = "Neovim";
