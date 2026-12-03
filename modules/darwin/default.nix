@@ -9,6 +9,7 @@ in
 {
   imports = [
     ./default-apps.nix
+    ./firewall.nix
     ./homebrew.nix
     ./neovim-app
     ./orbstack.nix
