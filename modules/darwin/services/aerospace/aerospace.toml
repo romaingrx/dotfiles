@@ -121,3 +121,13 @@ run = 'layout floating'
 if.app-id = 'com.apple.Preview'
 if.window-title-regex-substring = 'corne\.png'
 run = 'layout floating'
+
+# 1Password's Quick Access and its "Access Requested" (Touch ID) prompt are
+# pop-ups, but AeroSpace manages them like normal windows: they tile, and when
+# they close focus jumps to the first window of the workspace. Float them so the
+# layout and focus stay put. Only these titles: the main window keeps tiling.
+# Upstream fix that ignores them outright: nikitabobko/AeroSpace#2385.
+[[on-window-detected]]
+if.app-id = 'com.1password.1password'
+if.window-title-regex-substring = '^(Quick Access|1Password$)'
+run = 'layout floating'
