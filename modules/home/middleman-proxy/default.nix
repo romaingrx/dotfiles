@@ -17,6 +17,11 @@ in
       default = 8787;
       description = "Local port the proxy listens on.";
     };
+    upstream = lib.mkOption {
+      type = lib.types.str;
+      default = "https://middleman.hawk.internal.trajectorylabs.com";
+      description = "Middleman root the proxy forwards to.";
+    };
     url = lib.mkOption {
       type = lib.types.str;
       readOnly = true;
@@ -37,6 +42,8 @@ in
         "${home}/dev/agent-c"
         "--port"
         (toString cfg.port)
+        "--upstream"
+        cfg.upstream
       ];
       EnvironmentVariables.PATH = "${lib.makeBinPath [ pkgs.uv ]}:/usr/bin:/bin";
       RunAtLoad = true;

@@ -67,8 +67,13 @@ in
     ../../../modules/home/baton-settings.nix
   ];
 
-  # Company-managed: per-device keys instead of the age key (see README.md).
-  dotfiles.secrets.enable = false;
+  dotfiles = {
+    # Company-managed: per-device keys instead of the age key (see README.md).
+    secrets.enable = false;
+    # The cluster gateway serves every model my groups allow, OpenRouter's included; the
+    # public one serves only public Claude and OpenAI models. It answers on the tailnet only.
+    middlemanProxy.upstream = "https://middleman-cluster.hawk.internal.trajectorylabs.com:8443";
+  };
 
   home = {
     packages = [
