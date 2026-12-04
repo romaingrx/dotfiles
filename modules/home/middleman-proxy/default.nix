@@ -32,7 +32,8 @@ in
     };
   };
 
-  # OpenCode's built-in Anthropic and OpenAI providers, sent through the proxy with a decoy key.
+  # OpenCode's built-in Anthropic, OpenAI and Google providers, sent through the proxy with a
+  # decoy key.
   xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/config.json";
     provider = {
@@ -42,6 +43,10 @@ in
       };
       openai.options = {
         baseURL = "${proxy}/openai/v1";
+        apiKey = "decoy";
+      };
+      google.options = {
+        baseURL = "${proxy}/google-ai/v1beta";
         apiKey = "decoy";
       };
     };
