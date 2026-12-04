@@ -95,7 +95,7 @@ class Forwarder:
             raise web.HTTPForbidden(text="send any decoy API key to 127.0.0.1\n")
         headers = upstream_headers(req.headers, await self.tokens.get())
         async with req.app[SESSION].request(
-            req.method, self.upstream + req.path_qs, headers=headers, data=await req.read(), allow_redirects=False
+            req.method, self.upstream + req.path_qs, headers=headers, data=req.content, allow_redirects=False
         ) as up:
             return await relay(up, req)
 
