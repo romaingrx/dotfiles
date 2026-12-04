@@ -30,8 +30,6 @@ in
     provider = {
       anthropic = throughProxy "/anthropic/v1";
       openai = throughProxy "/openai/v1";
-      # OpenCode sends Gemini 4 models to Google's Interactions API, which middleman does not
-      # serve; this route uses generateContent, which it does.
       google = throughProxy "/google-ai/v1beta" // {
         npm = "@opencode/ai/providers/google";
       };
