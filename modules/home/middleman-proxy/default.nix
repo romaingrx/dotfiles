@@ -8,6 +8,8 @@
 }:
 let
   home = config.home.homeDirectory;
+  port = 8787;
+  proxy = "http://127.0.0.1:${toString port}";
 in
 {
   launchd.agents.middleman-proxy = {
@@ -20,11 +22,28 @@ in
         "${./middleman_proxy.py}"
         "--agent-c"
         "${home}/dev/agent-c"
+        "--port"
+        (toString port)
       ];
       EnvironmentVariables.PATH = "${lib.makeBinPath [ pkgs.uv ]}:/usr/bin:/bin";
       RunAtLoad = true;
       KeepAlive = true;
       StandardErrorPath = "${home}/Library/Logs/middleman-proxy.log";
+    };
+  };
+
+  # OpenCode's built-in Anthropic and OpenAI providers, sent through the proxy with a decoy key.
+  xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
+    "$schema" = "https://opencode.ai/config.json";
+    provider = {
+      anthropic.options = {
+        baseURL = "${proxy}/anthropic/v1";
+        apiKey = "decoy";
+      };
+      openai.options = {
+        baseURL = "${proxy}/openai/v1";
+        apiKey = "decoy";
+      };
     };
   };
 }
