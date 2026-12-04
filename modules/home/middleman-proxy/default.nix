@@ -7,12 +7,25 @@
   ...
 }:
 let
+  cfg = config.dotfiles.middlemanProxy;
   home = config.home.homeDirectory;
-  port = 8787;
-  proxy = "http://127.0.0.1:${toString port}";
 in
 {
-  launchd.agents.middleman-proxy = {
+  options.dotfiles.middlemanProxy = {
+    port = lib.mkOption {
+      type = lib.types.port;
+      default = 8787;
+      description = "Local port the proxy listens on.";
+    };
+    url = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      default = "http://127.0.0.1:${toString cfg.port}";
+      description = "Root URL clients send their requests to.";
+    };
+  };
+
+  config.launchd.agents.middleman-proxy = {
     enable = true;
     config = {
       ProgramArguments = [
@@ -23,32 +36,12 @@ in
         "--agent-c"
         "${home}/dev/agent-c"
         "--port"
-        (toString port)
+        (toString cfg.port)
       ];
       EnvironmentVariables.PATH = "${lib.makeBinPath [ pkgs.uv ]}:/usr/bin:/bin";
       RunAtLoad = true;
       KeepAlive = true;
       StandardErrorPath = "${home}/Library/Logs/middleman-proxy.log";
-    };
-  };
-
-  # OpenCode's built-in Anthropic, OpenAI and Google providers, sent through the proxy with a
-  # decoy key.
-  xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
-    "$schema" = "https://opencode.ai/config.json";
-    provider = {
-      anthropic.options = {
-        baseURL = "${proxy}/anthropic/v1";
-        apiKey = "decoy";
-      };
-      openai.options = {
-        baseURL = "${proxy}/openai/v1";
-        apiKey = "decoy";
-      };
-      google.options = {
-        baseURL = "${proxy}/google-ai/v1beta";
-        apiKey = "decoy";
-      };
     };
   };
 }
