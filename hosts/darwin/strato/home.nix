@@ -61,6 +61,7 @@ in
   imports = [
     ../../../modules/home/tl.nix
     ../../../modules/home/claude-gateway.nix
+    ../../../modules/home/middleman-proxy
     ../../../modules/home/baton-app.nix
     ../../../modules/home/baton-settings.nix
   ];
