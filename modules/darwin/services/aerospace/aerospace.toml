@@ -1,3 +1,8 @@
+config-version = 2
+
+# Version 2 no longer infers these from the bindings below; keep them listed.
+persistent-workspaces = ['1', '2', '3', 'B', 'C', 'M', 'U', 'S']
+
 after-login-command = []
 # Run Sketchybar together with AeroSpace
 # sketchbar has a built-in detection of already running process,
