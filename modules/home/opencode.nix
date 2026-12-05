@@ -27,6 +27,9 @@ in
 
   config.xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/config.json";
+    # Compact at about 440k tokens: the buffer is what stays free below a model's window
+    # (1M Claude, 922k GPT, 1.05M Gemini). A window of 560k or less ignores it.
+    compaction.buffer = 560000;
     provider = {
       anthropic = throughProxy "/anthropic/v1";
       openai = throughProxy "/openai/v1";
