@@ -40,8 +40,8 @@ class CachedCommandToken:
 
     async def get(self) -> str:
         async with self._lock:
-            if time.monotonic() - self._minted > self.ttl:
-                self._value, self._minted = await self._mint(), time.monotonic()
+            if time.time() - self._minted > self.ttl:
+                self._value, self._minted = await self._mint(), time.time()
             return self._value
 
     async def _mint(self) -> str:
