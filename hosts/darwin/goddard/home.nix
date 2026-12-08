@@ -1,7 +1,16 @@
-{ pkgs, inputs, ... }:
+{
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
-  master = inputs.nixpkgs-master.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  master = import inputs.nixpkgs-master {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config.allowUnfreePredicate = pkg: lib.getName pkg == "antigravity-cli";
+  };
 in
 {
-  home.packages = [ master.gemini-cli ];
+  # Google's successor to gemini-cli, which no longer serves free or AI Pro/Ultra accounts.
+  home.packages = [ master.antigravity-cli ];
 }
