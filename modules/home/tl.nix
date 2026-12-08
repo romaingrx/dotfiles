@@ -18,6 +18,7 @@ in
     pkgs.sentry-cli
     (pkgs.callPackage ../../pkgs/datadog-pup.nix { })
     master.claude-code
+    master.gemini-cli
   ];
 
   programs.gh = {
