@@ -21,6 +21,8 @@ let
     (toString cfg.port)
     "--upstream"
     cfg.upstream
+    "--cluster"
+    cfg.clusterUpstream
   ];
   # uv runs `hawk-token` through the agent-c project, which needs git and a shell.
   path = "${
@@ -39,10 +41,14 @@ in
     };
     upstream = lib.mkOption {
       type = lib.types.str;
-      # The cluster gateway serves every model my groups allow, OpenRouter's included; the
-      # public one serves only public Claude and OpenAI models. It answers on the tailnet only.
+      default = "https://middleman.hawk.internal.trajectorylabs.com";
+      description = "Middleman root the proxy forwards to: Claude, OpenAI and Gemini models.";
+    };
+    clusterUpstream = lib.mkOption {
+      type = lib.types.str;
+      # It answers on the tailnet only.
       default = "https://middleman-cluster.hawk.internal.trajectorylabs.com:8443";
-      description = "Middleman root the proxy forwards to.";
+      description = "Middleman root for requests under /cluster/: OpenRouter models.";
     };
     url = lib.mkOption {
       type = lib.types.str;

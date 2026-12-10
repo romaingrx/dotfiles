@@ -22,6 +22,7 @@ from aiohttp import ClientResponse, ClientSession, ClientTimeout, web
 AUTH_FORMATS = {"authorization": "Bearer {}", "x-api-key": "{}", "x-goog-api-key": "{}"}
 HOP_BY_HOP = {"host", "content-length", "transfer-encoding", "connection", "content-encoding"}
 SESSION = web.AppKey("session", ClientSession)
+CLUSTER_PREFIX = "/cluster"
 
 
 class TokenSource(Protocol):
@@ -100,6 +101,7 @@ async def relay(up: ClientResponse, req: web.Request) -> web.StreamResponse:
 @dataclass(frozen=True)
 class Forwarder:
     upstream: str
+    cluster: str
     tokens: TokenSource
     port: int
 
@@ -112,9 +114,14 @@ class Forwarder:
             peer = req.transport.get_extra_info("peername") if req.transport else None
             if peer is None or peer_uid(peer[1]) != os.getuid():
                 raise web.HTTPForbidden(text="this proxy serves only its own user\n")
+        # Only the cluster gateway serves OpenRouter models; clients ask for it with a /cluster prefix.
+        path = req.path_qs
+        root = self.upstream
+        if path.startswith(CLUSTER_PREFIX + "/"):
+            path, root = path.removeprefix(CLUSTER_PREFIX), self.cluster
         headers = upstream_headers(req.headers, await self.tokens.get())
         async with req.app[SESSION].request(
-            req.method, self.upstream + req.path_qs, headers=headers, data=req.content, allow_redirects=False
+            req.method, root + path, headers=headers, data=req.content, allow_redirects=False
         ) as up:
             return await relay(up, req)
 
@@ -136,7 +143,8 @@ class Args(argparse.Namespace):
     # The defaults live here, not in add_argument: argparse keeps a value the namespace already has.
     agent_c: str = ""
     port: int = 8787
-    upstream: str = "https://middleman-cluster.hawk.internal.trajectorylabs.com:8443"
+    upstream: str = "https://middleman.hawk.internal.trajectorylabs.com"
+    cluster: str = "https://middleman-cluster.hawk.internal.trajectorylabs.com:8443"
     hawk_api: str = "https://api.hawk.internal.trajectorylabs.com"
 
 
@@ -145,13 +153,14 @@ def main() -> None:
     p.add_argument("--agent-c", required=True, help="agent-c checkout whose `hawk-token` mints")
     p.add_argument("--port", type=int, help=f"local port (default {Args.port})")
     p.add_argument("--upstream", help=f"middleman root (default {Args.upstream})")
+    p.add_argument("--cluster", help=f"middleman root for {CLUSTER_PREFIX}/ requests (default {Args.cluster})")
     p.add_argument("--hawk-api", help=f"Hawk API that issues the token (default {Args.hawk_api})")
     a = p.parse_args(namespace=Args())
     # Hawk access tokens last an hour; mint again after 50 minutes.
     tokens = CachedCommandToken(
         command=["uv", "run", "--project", a.agent_c, "hawk-token", "--api-url", a.hawk_api], ttl=50 * 60
     )
-    forward = Forwarder(upstream=a.upstream.rstrip("/"), tokens=tokens, port=a.port)
+    forward = Forwarder(upstream=a.upstream.rstrip("/"), cluster=a.cluster.rstrip("/"), tokens=tokens, port=a.port)
     web.run_app(make_app(forward), host="127.0.0.1", port=a.port)
 
 
