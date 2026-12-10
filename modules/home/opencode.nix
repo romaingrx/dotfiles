@@ -36,7 +36,7 @@ in
       google = throughProxy "/google-ai/v1beta" // {
         npm = "@opencode/ai/providers/google";
       };
-      middleman = throughProxy "/cluster/openai/v1" // {
+      middleman = throughProxy "/openai/v1" // {
         name = "Middleman";
         npm = "@ai-sdk/openai-compatible";
         models = lib.listToAttrs (map openrouterModel cfg.openrouterModels);
