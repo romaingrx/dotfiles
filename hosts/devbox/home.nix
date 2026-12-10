@@ -40,6 +40,7 @@ in
     ../../modules/home/envoy-listener.nix
     ../../modules/home/baton-settings.nix
     ../../modules/home/programs/tmux-ctrl-a.nix
+    ../../modules/home/opencode.nix
   ];
 
   home.packages = [

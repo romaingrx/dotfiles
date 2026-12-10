@@ -10,6 +10,7 @@ for that path, so the proxy only swaps the value."""
 import argparse
 import asyncio
 import os
+import sys
 import time
 from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass, field
@@ -61,6 +62,18 @@ def is_local_client(req: web.Request, port: int) -> bool:
     return req.host in {f"127.0.0.1:{port}", f"localhost:{port}"} and req.method != "OPTIONS" and has_auth
 
 
+def peer_uid(peer_port: int) -> int | None:
+    """Owner of the local socket at 127.0.0.1:`peer_port`, the client end of a loopback connection
+    (Linux only). /proc/net/tcp shows the address as little-endian hex and the uid in field 7."""
+    want = f" 0100007F:{peer_port:04X} "
+    with open("/proc/net/tcp") as f:
+        next(f)  # header
+        for line in f:
+            if want in line and line.split()[1] == want.strip():
+                return int(line.split()[7])
+    return None
+
+
 def swap_auth(name: str, value: str, token: str) -> str:
     fmt = AUTH_FORMATS.get(name.lower())
     return value if fmt is None else fmt.format(token)
@@ -93,6 +106,12 @@ class Forwarder:
     async def __call__(self, req: web.Request) -> web.StreamResponse:
         if not is_local_client(req, self.port):
             raise web.HTTPForbidden(text="send any decoy API key to 127.0.0.1\n")
+        # Linux machines here have other users (sre, ssm-user): any local user can open a loopback
+        # port, and the proxy would hand them this user's token. Serve only the proxy's own user.
+        if sys.platform == "linux":
+            peer = req.transport.get_extra_info("peername") if req.transport else None
+            if peer is None or peer_uid(peer[1]) != os.getuid():
+                raise web.HTTPForbidden(text="this proxy serves only its own user\n")
         headers = upstream_headers(req.headers, await self.tokens.get())
         async with req.app[SESSION].request(
             req.method, self.upstream + req.path_qs, headers=headers, data=req.content, allow_redirects=False
@@ -115,17 +134,17 @@ def make_app(forward: Forwarder) -> web.Application:
 
 class Args(argparse.Namespace):
     # The defaults live here, not in add_argument: argparse keeps a value the namespace already has.
-    agent_c: str = ""
-    port: int = 8787
-    upstream: str = "https://middleman.hawk.internal.trajectorylabs.com"
+    agent_c: str
+    port: int
+    upstream: str
     hawk_api: str = "https://api.hawk.internal.trajectorylabs.com"
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--agent-c", required=True, help="agent-c checkout whose `hawk-token` mints")
-    p.add_argument("--port", type=int, help=f"local port (default {Args.port})")
-    p.add_argument("--upstream", help=f"middleman root (default {Args.upstream})")
+    p.add_argument("--port", type=int, required=True, help="local port")
+    p.add_argument("--upstream", required=True, help="middleman root")
     p.add_argument("--hawk-api", help=f"Hawk API that issues the token (default {Args.hawk_api})")
     a = p.parse_args(namespace=Args())
     # Hawk access tokens last an hour; mint again after 50 minutes.

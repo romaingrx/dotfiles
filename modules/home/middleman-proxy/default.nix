@@ -9,6 +9,26 @@
 let
   cfg = config.dotfiles.middlemanProxy;
   home = config.home.homeDirectory;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+  args = [
+    (lib.getExe pkgs.uv)
+    "run"
+    "--script"
+    "${./middleman_proxy.py}"
+    "--agent-c"
+    "${home}/dev/agent-c"
+    "--port"
+    (toString cfg.port)
+    "--upstream"
+    cfg.upstream
+  ];
+  # uv runs `hawk-token` through the agent-c project, which needs git and a shell.
+  path = "${
+    lib.makeBinPath [
+      pkgs.uv
+      pkgs.git
+    ]
+  }:/usr/bin:/bin";
 in
 {
   options.dotfiles.middlemanProxy = {
@@ -19,7 +39,9 @@ in
     };
     upstream = lib.mkOption {
       type = lib.types.str;
-      default = "https://middleman.hawk.internal.trajectorylabs.com";
+      # The cluster gateway serves every model my groups allow, OpenRouter's included; the
+      # public one serves only public Claude and OpenAI models. It answers on the tailnet only.
+      default = "https://middleman-cluster.hawk.internal.trajectorylabs.com:8443";
       description = "Middleman root the proxy forwards to.";
     };
     url = lib.mkOption {
@@ -30,25 +52,25 @@ in
     };
   };
 
-  config.launchd.agents.middleman-proxy = {
+  config.launchd.agents.middleman-proxy = lib.mkIf isDarwin {
     enable = true;
     config = {
-      ProgramArguments = [
-        (lib.getExe pkgs.uv)
-        "run"
-        "--script"
-        "${./middleman_proxy.py}"
-        "--agent-c"
-        "${home}/dev/agent-c"
-        "--port"
-        (toString cfg.port)
-        "--upstream"
-        cfg.upstream
-      ];
-      EnvironmentVariables.PATH = "${lib.makeBinPath [ pkgs.uv ]}:/usr/bin:/bin";
+      ProgramArguments = args;
+      EnvironmentVariables.PATH = path;
       RunAtLoad = true;
       KeepAlive = true;
       StandardErrorPath = "${home}/Library/Logs/middleman-proxy.log";
     };
+  };
+
+  config.systemd.user.services.middleman-proxy = lib.mkIf isLinux {
+    Unit.Description = "Localhost proxy to Hawk's middleman gateway";
+    Service = {
+      ExecStart = lib.escapeShellArgs args;
+      Environment = [ "PATH=${path}" ];
+      Restart = "always";
+      RestartSec = 5;
+    };
+    Install.WantedBy = [ "default.target" ];
   };
 }
