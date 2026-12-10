@@ -134,17 +134,17 @@ def make_app(forward: Forwarder) -> web.Application:
 
 class Args(argparse.Namespace):
     # The defaults live here, not in add_argument: argparse keeps a value the namespace already has.
-    agent_c: str = ""
-    port: int = 8787
-    upstream: str = "https://middleman-cluster.hawk.internal.trajectorylabs.com:8443"
+    agent_c: str
+    port: int
+    upstream: str
     hawk_api: str = "https://api.hawk.internal.trajectorylabs.com"
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--agent-c", required=True, help="agent-c checkout whose `hawk-token` mints")
-    p.add_argument("--port", type=int, help=f"local port (default {Args.port})")
-    p.add_argument("--upstream", help=f"middleman root (default {Args.upstream})")
+    p.add_argument("--port", type=int, required=True, help="local port")
+    p.add_argument("--upstream", required=True, help="middleman root")
     p.add_argument("--hawk-api", help=f"Hawk API that issues the token (default {Args.hawk_api})")
     a = p.parse_args(namespace=Args())
     # Hawk access tokens last an hour; mint again after 50 minutes.
