@@ -22,11 +22,22 @@ state=$state_dir/managed
 # A folder with fewer files than this is not worth a Privacy list entry.
 min_files=${SPOTLIGHT_JUNK_MIN_FILES:-200}
 
-# Folders that are junk wherever they are, whatever their size.
+# Folders that are junk wherever they are, whatever their size. Spotlight
+# already skips the dot folders; they are listed for Time Machine.
 fixed=(
+  "$home/Library/Caches"
   "$home/Library/pnpm"
+  "$home/Library/Application Support/Claude"
+  "$home/Library/Application Support/Codex"
+  "$home/Library/Application Support/Cursor"
+  "$home/Library/Application Support/Antigravity"
   "$home/go/pkg/mod"
   "$home/Backups"
+  "$home/.claude"
+  "$home/.codex"
+  "$home/.cursor"
+  "$home/.gemini"
+  "$home/.grok"
 )
 while IFS= read -r p; do [[ -n $p ]] && fixed+=("$p"); done <<<"${SPOTLIGHT_JUNK_EXTRA:-}"
 
@@ -70,6 +81,13 @@ done < <(find "$home/Library/Application Support" -xdev -maxdepth 6 \
   -type d \( -name Cache -o -name 'Code Cache' -o -name 'Service Worker' -o -name GPUCache \
   -o -name CacheStorage -o -name node_modules \) -print0 -prune 2>/dev/null)
 
+# Drop scan hits that sit inside a fixed folder: the parent entry covers them.
+scanned=("${candidates[@]}")
+candidates=()
+for d in "${scanned[@]}"; do
+  for f in "${fixed[@]}"; do [[ $d == "$f"/* ]] && continue 2; done
+  candidates+=("$d")
+done
 for d in "${fixed[@]}"; do [[ -d $d ]] && candidates+=("$d"); done
 
 if $dry_run; then
