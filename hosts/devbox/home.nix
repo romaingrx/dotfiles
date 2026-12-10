@@ -40,10 +40,11 @@ in
     ../../modules/home/envoy-listener.nix
     ../../modules/home/baton-settings.nix
     ../../modules/home/programs/tmux-ctrl-a.nix
-    ../../modules/home/opencode-server.nix
+    ../../modules/home/opencode.nix
   ];
 
-  dotfiles.opencodeServer.package = master.opencode;
+  # Same gateway as strato, so the devbox offers the same models (it answers on the tailnet only).
+  dotfiles.middlemanProxy.upstream = "https://middleman-cluster.hawk.internal.trajectorylabs.com:8443";
 
   home.packages = [
     master.uv

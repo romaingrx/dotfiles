@@ -63,7 +63,6 @@ in
     ../../../modules/home/claude-gateway.nix
     ../../../modules/home/middleman-proxy
     ../../../modules/home/opencode.nix
-    ../../../modules/home/opencode-tunnel.nix
     ../../../modules/home/baton-app.nix
     ../../../modules/home/baton-settings.nix
   ];
@@ -74,10 +73,6 @@ in
     # The cluster gateway serves every model my groups allow, OpenRouter's included; the
     # public one serves only public Claude and OpenAI models. It answers on the tailnet only.
     middlemanProxy.upstream = "https://middleman-cluster.hawk.internal.trajectorylabs.com:8443";
-    opencodeTunnels.devbox = {
-      host = "tl-devbox-ts";
-      localPort = 14096;
-    };
   };
 
   home = {
