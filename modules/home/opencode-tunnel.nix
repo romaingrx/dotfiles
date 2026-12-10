@@ -1,6 +1,6 @@
 # SSH tunnels from this Mac to the OpenCode servers on remote machines
 # (modules/home/opencode-server.nix). Add each one to the OpenCode desktop app as a server at
-# http://127.0.0.1:<localPort>. SSH authenticates the tunnel: the servers have no password.
+# http://127.0.0.1:<localPort>, paired with `ssh <host> opencode pair --url http://127.0.0.1:<localPort>`.
 {
   config,
   lib,
