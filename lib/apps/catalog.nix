@@ -78,7 +78,7 @@
     bundleId = "com.granola.app";
   };
   linear = {
-    category = "utility";
+    category = "tasks";
     bundleId = "com.linear";
   };
   claude = {
@@ -97,9 +97,9 @@
     category = "dev";
     bundleId = "dev.kdrag0n.MacVirt";
   };
-  mongodb-compass = {
-    category = "dev";
-    bundleId = "com.mongodb.compass";
+  onepassword = {
+    category = "passwords";
+    bundleId = "com.1password.1password";
   };
   finder = {
     category = "utility";

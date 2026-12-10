@@ -23,6 +23,8 @@ let
   # Where each app category goes. A catalog category missing here fails the build.
   categories = {
     agent = "1";
+    tasks = "2";
+    passwords = "3";
     browser = "B";
     terminal = "C";
     editor = "C";
@@ -91,9 +93,11 @@ assert lib.all (ws: lib.elem ws workspaces) (lib.attrValues categories);
       alt-shift-t = open apps.terminal;
       alt-shift-d = open apps.browser.darwin;
     };
+    # One-offs from aerospace.toml first, so a floated popup (1Password Quick
+    # Access) is not moved along with its app.
     on-window-detected =
-      map toWorkspace (lib.attrValues placed)
-      ++ toml.on-window-detected
+      toml.on-window-detected
+      ++ map toWorkspace (lib.attrValues placed)
       ++ [
         {
           "if".during-aerospace-startup = false;

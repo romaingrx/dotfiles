@@ -95,7 +95,7 @@ down = 'volume down'
 up = 'volume up'
 shift-down = ['volume set 0', 'mode main', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_mode_change MODE=main']
 
-# App placement is generated from lib/apps; these one-offs run after it.
+# Workspace rules are generated from lib/apps.
 
 [[on-window-detected]]
 if.app-id = 'com.electron.wispr-flow.accessibility-mac-app'
