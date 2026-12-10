@@ -39,7 +39,9 @@ in
     };
     upstream = lib.mkOption {
       type = lib.types.str;
-      default = "https://middleman.hawk.internal.trajectorylabs.com";
+      # The cluster gateway serves every model my groups allow, OpenRouter's included; the
+      # public one serves only public Claude and OpenAI models. It answers on the tailnet only.
+      default = "https://middleman-cluster.hawk.internal.trajectorylabs.com:8443";
       description = "Middleman root the proxy forwards to.";
     };
     url = lib.mkOption {
@@ -54,7 +56,7 @@ in
     enable = true;
     config = {
       ProgramArguments = args;
-      EnvironmentVariables.PATH = "${lib.makeBinPath [ pkgs.uv ]}:/usr/bin:/bin";
+      EnvironmentVariables.PATH = path;
       RunAtLoad = true;
       KeepAlive = true;
       StandardErrorPath = "${home}/Library/Logs/middleman-proxy.log";

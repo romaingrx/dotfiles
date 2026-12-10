@@ -43,9 +43,6 @@ in
     ../../modules/home/opencode.nix
   ];
 
-  # Same gateway as strato, so the devbox offers the same models (it answers on the tailnet only).
-  dotfiles.middlemanProxy.upstream = "https://middleman-cluster.hawk.internal.trajectorylabs.com:8443";
-
   home.packages = [
     master.uv
     master.herdr
