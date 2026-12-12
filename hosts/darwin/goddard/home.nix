@@ -24,6 +24,6 @@ in
       "${homeDirectory}/Library/Application Support/finboard/backup"
     ];
     # Work repositories: company code stays out of a personal backup.
-    exclude = [ "${homeDirectory}/Documents/dev/job-applications/trajectory-labs/dev" ];
+    exclude = [ "${homeDirectory}/Documents/dev/job-applications/t*/dev" ];
   };
 }
