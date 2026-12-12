@@ -1,7 +1,9 @@
 # What each app is: its category and how each platform identifies it. Facts
 # only; preferences live in ./defaults.nix and placement in the window manager.
 #
-#   category  what kind of app it is (terminal, browser, ...)
+#   category  what kind of app it is (terminal, browser, ...); on macOS this
+#             picks its AeroSpace workspace
+#             (modules/darwin/services/aerospace/default.nix)
 #   bundleId  macOS app id
 #   bin       Linux command
 #   desktop   Linux desktop file
@@ -64,12 +66,20 @@
   };
 
   obsidian = {
-    category = "utility";
+    category = "notes";
     bundleId = "md.obsidian";
   };
   notion = {
-    category = "utility";
+    category = "notes";
     bundleId = "notion.id";
+  };
+  granola = {
+    category = "notes";
+    bundleId = "com.granola.app";
+  };
+  linear = {
+    category = "tasks";
+    bundleId = "com.linear";
   };
   claude = {
     category = "agent";
@@ -82,6 +92,14 @@
   codex = {
     category = "agent";
     bundleId = "com.openai.codex";
+  };
+  orbstack = {
+    category = "dev";
+    bundleId = "dev.kdrag0n.MacVirt";
+  };
+  onepassword = {
+    category = "passwords";
+    bundleId = "com.1password.1password";
   };
   finder = {
     category = "utility";
