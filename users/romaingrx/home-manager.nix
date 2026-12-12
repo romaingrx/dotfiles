@@ -2,6 +2,7 @@
 {
   imports = [
     ../../modules/home
+    ../../modules/home/backup
     ../../modules/nvim.nix
     ./secrets.nix
     ./gpg.nix
