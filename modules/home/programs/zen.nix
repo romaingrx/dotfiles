@@ -36,6 +36,7 @@ let
   extensions = {
     "uBlock0@raymondhill.net" = "ublock-origin";
     "{d634138d-c276-4fc8-924b-40a0ea21d284}" = "1password-x-password-manager";
+    "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = "vimium-ff";
   };
 
   enableOption = lib.mkEnableOption "this entry" // {
