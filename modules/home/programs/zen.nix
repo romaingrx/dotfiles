@@ -180,6 +180,13 @@ in
             flavor = lib.toUpper (lib.substring 0 1 theme.flavor) + lib.substring 1 (-1) theme.flavor;
           };
 
+          # Zen rewrites search.json.mozlz4, so it is always replaced.
+          search = {
+            force = mkDefault true;
+            default = mkDefault "ddg";
+            privateDefault = mkDefault "ddg";
+          };
+
           settings = defaults {
             "browser.contentblocking.category" = "strict";
             # DNS over HTTPS only (mode 3: no plain DNS fallback), via Quad9.
