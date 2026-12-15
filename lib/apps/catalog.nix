@@ -31,6 +31,13 @@
     category = "browser";
     bundleId = "company.thebrowser.Browser";
   };
+  zen = {
+    category = "browser";
+    bundleId = "app.zen-browser.zen";
+    # The zen-browser flake's beta package names both after its variant.
+    bin = "zen-beta";
+    desktop = "zen-beta.desktop";
+  };
   firefox = {
     category = "browser";
     bundleId = "org.mozilla.firefox";
