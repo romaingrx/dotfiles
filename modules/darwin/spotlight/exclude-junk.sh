@@ -3,7 +3,7 @@
 #
 # Usage: spotlight-exclude-junk <home> [--dry-run]
 #
-# Why the Privacy list: on macOS 26 a `.metadata_never_index` file inside a
+# Why the Privacy list: on macOS 27 a `.metadata_never_index` file inside a
 # folder and the UF_HIDDEN flag are both ignored. Only a dot-prefixed name, a
 # `.noindex` suffix, or the Search Privacy list keep a folder out, and we can't
 # rename node_modules. The list lives in a root-owned plist that mds reads at
