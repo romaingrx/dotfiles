@@ -20,5 +20,5 @@ curl -fsSL https://romaingrx.com/dotfiles/install.sh | HOST=brobot bash
 ## After
 
 1. Grant Accessibility + Screen Recording when prompted: aerospace, sketchybar, jankyborders.
-2. Set Zen as the default browser (System Settings).
+2. Confirm Zen as the default browser when macOS asks (the first switch sets it).
 3. Install `claude-code` (intentionally not in Nix, so it self-updates).
