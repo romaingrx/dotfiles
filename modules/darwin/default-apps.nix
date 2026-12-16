@@ -29,7 +29,7 @@
         '';
       in
       {
-        home.activation.defaultApps = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        home.activation.defaultApps = lib.hm.dag.entryAfter [ "copyApps" ] ''
           for app in "/Applications/Nix Apps/"*.app "$HOME/Applications/Home Manager Apps/"*.app; do
             run ${lsregister} -f "$app" || warnEcho "$app is not registered"
           done

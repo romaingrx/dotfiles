@@ -11,6 +11,14 @@ let
   '';
 in
 lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  # Copy Home Manager's apps (Zen) into ~/Applications/Home Manager Apps instead
+  # of symlinking them: Spotlight, Raycast and Launchpad skip symlinked apps.
+  # This is Home Manager's default from stateVersion 25.11 on.
+  targets.darwin = {
+    copyApps.enable = true;
+    linkApps.enable = false;
+  };
+
   home = {
     packages = [ askpass ];
     sessionVariables = {
