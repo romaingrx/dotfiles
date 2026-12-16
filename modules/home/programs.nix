@@ -11,6 +11,7 @@
     ./programs/ssh.nix
     ./programs/tmux.nix
     ./programs/waybar.nix
+    ./programs/zen.nix
     ./programs/zsh.nix
   ];
 }

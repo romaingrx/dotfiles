@@ -3,7 +3,7 @@
 {
   terminal = "ghostty";
   browser = {
-    darwin = "arc";
-    linux = "firefox"; # Arc has no Linux build.
+    darwin = "zen";
+    linux = "zen";
   };
 }

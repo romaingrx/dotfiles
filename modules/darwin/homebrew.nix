@@ -30,6 +30,9 @@
       # Daily-driver GUI apps. All ship a built-in updater (auto_updates), so
       # Homebrew only bootstraps them and onActivation.upgrade stays off.
       "1password"
+      # TODO: drop once Arc's data is exported to Zen (Arc shuts down on
+      # 22 Dec 2026). With cleanup = "uninstall", removing this line deletes
+      # Arc on the next switch.
       "arc"
       "claude"
       "ghostty"
