@@ -3,4 +3,5 @@ _: {
   imports = [ ../devbox/home.nix ];
 
   dotfiles.envoy.machineId = "devbox-romain";
+  dotfiles.deltaRunner.name = "admin-devbox";
 }
