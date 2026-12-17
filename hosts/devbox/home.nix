@@ -43,7 +43,7 @@ in
     ../../modules/home/tl.nix
     ../../modules/home/claude-gateway.nix
     ../../modules/home/envoy-listener.nix
-    ../../modules/home/delta-runner.nix
+    ../../modules/home/delta.nix
     ../../modules/home/baton-settings.nix
     ../../modules/home/programs/tmux-ctrl-a.nix
     ../../modules/home/opencode.nix
@@ -67,5 +67,5 @@ in
   '';
 
   programs.git.settings.user.name = "Romain Graux";
-  dotfiles.deltaRunner.name = lib.mkDefault "devbox";
+  dotfiles.delta.runner = lib.mkDefault "devbox";
 }

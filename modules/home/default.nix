@@ -1,5 +1,6 @@
 {
   imports = [
+    ./delta.nix
     ./packages.nix
     ./programs.nix
   ];
