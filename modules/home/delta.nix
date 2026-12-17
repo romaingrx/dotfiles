@@ -15,7 +15,24 @@
 let
   inherit (config.dotfiles.delta) runner;
   home = config.home.homeDirectory;
-  delta = inputs.delta.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  upstream = inputs.delta.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  # Upstream's wrapper puts Nix's libraries on LD_LIBRARY_PATH for GPU and window
+  # libraries, and every tool a turn runs inherits it. On a non-NixOS host that breaks
+  # the host's own binaries (ssh and curl fail on glibc), so call the bundle directly:
+  # its RPATH already resolves the libraries a headless Delta loads.
+  delta =
+    if config.targets.genericLinux.enable then
+      pkgs.runCommand "delta-${upstream.version}"
+        {
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          meta.mainProgram = "delta";
+        }
+        ''
+          makeWrapper ${upstream}/opt/delta/bin/delta $out/bin/delta \
+            --set DELTA_UPDATE_EXPLANATION "Delta is managed by Nix; update the delta flake input."
+        ''
+    else
+      upstream;
 
   watchdog = pkgs.writeShellApplication {
     name = "delta-runner-watchdog";
