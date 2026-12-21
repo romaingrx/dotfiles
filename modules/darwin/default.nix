@@ -15,6 +15,7 @@ in
     ./orbstack.nix
     ./power.nix
     ./services
+    ./spotlight
   ];
 
   security.pam.services.sudo_local.touchIdAuth = true;
