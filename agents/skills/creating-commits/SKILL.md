@@ -19,9 +19,6 @@ Write a git commit for the **staged** changes. Review them first with
    "added"), keep it under 72 characters, and omit the trailing period.
 2. Body: list the actual changes, grouped by file or feature area; be specific.
 3. Never add co-author lines or any mention of AI assistance.
-4. Commit as `48758915+romaingrx@users.noreply.github.com`. GitHub refuses a
-   push that shows a private email. If `git config user.email` gives another
-   address, set this one in the repository.
 
 ## Examples
 
