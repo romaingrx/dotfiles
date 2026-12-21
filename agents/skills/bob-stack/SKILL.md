@@ -60,7 +60,8 @@ subagents, do delegated work yourself in sequence with the same brief.
 - Measuring perf, or reporting a speedup or regression → **benchmark-checklist**
   before you trust or report the number.
 - A bug with a cheap local test target → **tdd**.
-- Substantial local change before commit, contested design → **adversarial-review**.
+- Substantial local change before commit, contested design → the review
+  skill of the repository, or a fresh reviewer subagent when it has none.
 - Tempted to add a layer, a dependency, or a config knob → **ponytail**. Review a
   diff or repo for bloat → **ponytail-review**.
 - Committing → **creating-commits**. Opening a PR → **opening-pull-requests**.

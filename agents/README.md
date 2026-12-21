@@ -111,7 +111,6 @@ hand. License: [`third-party/pstack.LICENSE`](third-party/pstack.LICENSE).
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
 | `skills/bob-stack/` (router, `playbooks/`, `principles/`)            | [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT) | `00b52d9`     |
 | `skills/{why,how,blast-radius,benchmark-checklist,tdd}/` | same                                                        | `00b52d9`     |
-| `skills/adversarial-review/references/lead-judgment.md`             | same (`interrogate/references/lead-judgment.md`)                         | `00b52d9`     |
 
 The skills the repository writes itself carry no row above. They have no
 upstream and are edited in place.
