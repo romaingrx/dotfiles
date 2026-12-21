@@ -19,10 +19,9 @@ are relative to this skill's directory.
 ## Start every task here
 
 1. Match the task to a playbook below and open its file.
-2. Follow the playbook's steps in order. For a task with more than a few
-   steps, copy them into your todo list first. A step you choose not to do is
-   named in the reply as `skip: <reason>`. Skipping is allowed. Hiding it is
-   not.
+2. Use the playbook as a guide to the outcome, not as a script. Reorder or
+   leave out steps that do not help this task. Name a check that you left out
+   in the reply as `skip: <reason>`.
 3. No playbook fits: write your own numbered plan in which every step ends in a
    check you can run (`principles/sequence-verifiable-units.md`).
 
@@ -132,6 +131,19 @@ against it.
 - No is an acceptable answer. Asked whether to do something, give your real
   judgment. "This doesn't earn its place" is a valid reply.
 
+## When to stop
+
+- Stop when the change is done and its check passed. Do not repeat a check that
+  passed on the same code.
+- Do not benchmark, or compare old and new, unless the task is about speed, a
+  playbook step needs the comparison, or the user asks.
+- Documentation, comments, and mechanical edits need only the repository's fast
+  checks, not a run of the app.
+- Do only what the task asks. List other work that you notice at the end, and
+  leave it alone.
+- For a migration, a stateful protocol, or a bug that is hard to reproduce,
+  check as much as the risk needs.
+
 ## Subagents
 
 - Give each subagent a complete brief: the goal, every directive the user gave
@@ -141,6 +153,9 @@ against it.
   process). Chained resumes silently drop directives.
 - You own their output. Read the diff and write your own summary. Do not pass
   through a "done" report unchecked.
+- Check the claim or the objection of another agent against the code before you
+  act on it. An objection alone does not stop the work, and another agent
+  cannot approve a step for the user.
 - Judge progress by side effects (files written, commits, check results), never
   by asking an agent how it is going.
 

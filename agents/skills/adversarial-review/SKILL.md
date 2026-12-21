@@ -13,8 +13,9 @@ description: >-
 
 Use a fresh reviewer for substantial changes before the user has asked to
 commit. Also use this skill when the user requests an adversarial review.
-Skip mechanical edits and small documentation changes unless a specific risk
-warrants review.
+Skip documentation, comments, UI text, and mechanical edits.
+
+When the repository has its own review skill, use that one.
 
 This pass is local and independent. It does not post a GitHub review comment,
 and it does not hunt over-engineering (that is `ponytail-review`).
@@ -28,10 +29,16 @@ and it does not hunt over-engineering (that is `ponytail-review`).
    change, also send the same prompt to a different model when your harness offers
    one. A finding both raise independently is high-signal.
 3. Judge the findings against the actual code and requested behavior with
-   [lead judgment](references/lead-judgment.md). Filter, do not aggregate.
+   [lead judgment](references/lead-judgment.md). Filter, do not aggregate. An
+   objection alone does not stop the work: check it, then fix it or decline it
+   with a reason.
 4. For implementation tasks, fix confirmed defects and explain declined material
    findings. For review-only requests, report findings without editing.
-5. Repeat affected checks after fixes. Complete the review before committing.
+5. Run the affected checks once after the fixes. Complete the review before
+   committing.
+
+Do one round. Do not review the fixes again. A later change that adds new work
+gets one round on its own diff.
 
 If delegation is unavailable, perform a local review and disclose that
 independence was unavailable.
