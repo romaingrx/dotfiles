@@ -62,15 +62,17 @@ def is_local_client(req: web.Request, port: int) -> bool:
     return req.host in {f"127.0.0.1:{port}", f"localhost:{port}"} and req.method != "OPTIONS" and has_auth
 
 
-def peer_uid(peer_port: int) -> int | None:
-    """Owner of the local socket at 127.0.0.1:`peer_port`, the client end of a loopback connection
-    (Linux only). /proc/net/tcp shows the address as little-endian hex and the uid in field 7."""
-    want = f" 0100007F:{peer_port:04X} "
+def peer_uid(peer_port: int, port: int) -> int | None:
+    """Owner of the client end of the loopback connection 127.0.0.1:`peer_port` -> 127.0.0.1:`port`
+    (Linux only). /proc/net/tcp shows each address as little-endian hex and the uid in field 7. Match
+    both ends: a closed connection from the same port to elsewhere stays listed with uid 0."""
+    want = [f"0100007F:{peer_port:04X}", f"0100007F:{port:04X}"]
     with open("/proc/net/tcp") as f:
         next(f)  # header
         for line in f:
-            if want in line and line.split()[1] == want.strip():
-                return int(line.split()[7])
+            row = line.split()
+            if row[1:3] == want:
+                return int(row[7])
     return None
 
 
@@ -110,7 +112,7 @@ class Forwarder:
         # port, and the proxy would hand them this user's token. Serve only the proxy's own user.
         if sys.platform == "linux":
             peer = req.transport.get_extra_info("peername") if req.transport else None
-            if peer is None or peer_uid(peer[1]) != os.getuid():
+            if peer is None or peer_uid(peer[1], self.port) != os.getuid():
                 raise web.HTTPForbidden(text="this proxy serves only its own user\n")
         headers = upstream_headers(req.headers, await self.tokens.get())
         async with req.app[SESSION].request(
