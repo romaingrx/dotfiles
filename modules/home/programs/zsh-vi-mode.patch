@@ -1,0 +1,13 @@
+--- a/zsh-vi-mode.zsh
++++ b/zsh-vi-mode.zsh
+@@ -425,7 +425,9 @@
+ function zvm_define_widget() {
+   local widget=$1
+   local func=$2 || $1
+-  local result=($(zle -l -L "${widget}"))
++  local result=()
++  [[ $widgets[$widget] == user:* && $widgets[$widget] != user:$widget ]] &&
++    result=(zle -N $widget ${widgets[$widget]#user:})
+ 
+   # Check if existing the same name
+   if [[ ${#result[@]} == 4 ]]; then
