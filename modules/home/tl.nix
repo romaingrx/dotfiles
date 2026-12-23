@@ -14,8 +14,10 @@ in
   home.packages = [
     pkgs.awscli2
     pkgs.bun
+    pkgs.google-cloud-sdk
     pkgs.jujutsu
     pkgs.sentry-cli
+    (pkgs.callPackage ../../pkgs/anthropic-cli.nix { })
     (pkgs.callPackage ../../pkgs/datadog-pup.nix { })
     master.claude-code
   ];
