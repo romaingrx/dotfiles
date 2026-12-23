@@ -1,10 +1,4 @@
-{
-  config,
-  dotfilesPath,
-  lib,
-  pkgs,
-  ...
-}:
+{ lib, pkgs, ... }:
 let
   # zsh parses a plugin's source on every start unless a compiled .zwc sits next to it,
   # and nothing can write one into the read-only store later.
@@ -25,7 +19,7 @@ let
       (old.patches or [ ]) ++ lib.optional (lib.versionOlder old.version "0.13") ./zsh-vi-mode.patch;
   });
 
-  powerlevel10k = compiled pkgs.zsh-powerlevel10k;
+  powerlevel10k = "${compiled pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k";
 in
 {
   programs.zsh = {
@@ -75,15 +69,12 @@ in
       # SSH state, terminal program or locale starts. On a dev box, SSH and local shells
       # would evict each other and always start cold, so each kind gets its own directory.
       # The instant prompt then draws the cached prompt before the rest of this file runs.
-      # `p10k configure` looks for this exact `source` line, and adds its own if it is gone.
       (lib.mkBefore ''
         p10k_cache=''${XDG_CACHE_HOME:-$HOME/.cache}/p10k/''${SSH_CONNECTION:+ssh-}''${TERM_PROGRAM:+$TERM_PROGRAM-}''${LC_ALL:-''${LC_COLLATE:-$LANG}}
         () {
           local XDG_CACHE_HOME=$p10k_cache
-          if [[ -r $XDG_CACHE_HOME/p10k-instant-prompt-''${(%):-%n}.zsh ]]; then
-            source "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh"
-          fi
-        }
+          [[ ! -r $1 ]] || source $1
+        } $p10k_cache/p10k-instant-prompt-''${(%):-%n}.zsh
       '')
 
       ''
@@ -102,13 +93,21 @@ in
 
         () {
           local XDG_CACHE_HOME=$p10k_cache
-          source ${powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
+          source ${powerlevel10k}/powerlevel10k.zsh-theme
         }
         unset p10k_cache
-        source ~/.p10k.zsh
-        # The gcloud segment blocks the prompt on the gcloud CLI (~0.4 s) when its cache is cold.
-        # Dropped here because `p10k configure` puts it back in ~/.p10k.zsh.
-        POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(''${POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS:#gcloud})
+
+        # The stock lean prompt on one line, with few icons. Its header lists every segment;
+        # gcloud is slow, because it runs the gcloud CLI before the first prompt.
+        source ${powerlevel10k}/config/p10k-lean.zsh
+        POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(dir vcs prompt_char)
+        POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(status command_execution_time background_jobs context time)
+        POWERLEVEL9K_MODE=flat
+        POWERLEVEL9K_PROMPT_ADD_NEWLINE=false
+        POWERLEVEL9K_TRANSIENT_PROMPT=always
+        POWERLEVEL9K_TIME_FORMAT='%D{%I:%M:%S %p}'
+        POWERLEVEL9K_DIR_CLASSES=()
+        typeset -g POWERLEVEL9K_{VCS,COMMAND_EXECUTION_TIME,TIME}_VISUAL_IDENTIFIER_EXPANSION=
       ''
     ];
   };
@@ -127,10 +126,6 @@ in
   };
 
   home = {
-    # `p10k configure` follows the link, so it edits the file in the checkout.
-    file.".p10k.zsh".source =
-      config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/config/p10k/p10k.zsh";
-
     activation.zcompdump = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run rm -f "$HOME/.zcompdump"
     '';
