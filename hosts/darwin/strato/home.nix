@@ -78,8 +78,16 @@ in
       pkgs.mosh
       pkgs.ssm-session-manager-plugin
     ];
-    sessionVariables.AWS_PROFILE = awsProfile;
+    sessionVariables = {
+      AWS_PROFILE = awsProfile;
+      # By default mosh guesses that typing pushes the rest of the line right. The right
+      # prompt proves that wrong, so mosh shows no guess and every key waits for the box.
+      MOSH_PREDICTION_OVERWRITE = "yes";
+    };
   };
+
+  # The Herdr terminals of the admin dev box. The Herdr app itself has no local echo.
+  programs.zsh.shellAliases.admin-devbox = "mosh tl-admin-devbox-ts -- .local/bin/hc";
 
   programs.ssh.settings = {
     "tl-devbox" = devboxHost "regular";
