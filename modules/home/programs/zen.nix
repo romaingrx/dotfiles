@@ -5,11 +5,39 @@
 #
 # Spaces and containers are not declared: they are made in Zen and kept per
 # machine. A space declared here would get its container reset on every switch.
-{ lib, inputs, ... }:
+#
+# Zen follows the OS light/dark appearance, as Ghostty does: Catppuccin Latte
+# when light, Mocha when dark. The flake's own `presets.catppuccin` is not used,
+# because it installs one flavor and forces Zen to that flavor's scheme.
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   inherit (lib) mkDefault;
-  theme = import ../../../lib/theme;
   defaults = lib.mapAttrs (_: mkDefault);
+  zen = config.programs.zen-browser;
+
+  # The Catppuccin revision that the flake pins for its preset.
+  catppuccin = pkgs.fetchFromGitHub {
+    inherit ((lib.importJSON "${inputs.zen-browser}/sources.json").addons.catppuccin)
+      owner
+      repo
+      rev
+      hash
+      ;
+  };
+  # Each flavor's CSS sits in its own prefers-color-scheme query, so both are
+  # imported and the OS appearance picks one.
+  flavors = [
+    "Latte"
+    "Mocha"
+  ];
+  importFlavors =
+    file: lib.concatMapStringsSep "\n" (f: ''@import "catppuccin-${f}/${file}";'') flavors;
 
   # Extensions to force-install, by extension ID, as their AMO slug.
   extensions = {
@@ -66,11 +94,8 @@ in
       isDefault = true;
 
       presets.betterfox.enable = mkDefault true;
-      presets.catppuccin = defaults {
-        enable = true;
-        # lib/theme says "mocha"; the preset wants "Mocha".
-        flavor = lib.toUpper (lib.substring 0 1 theme.flavor) + lib.substring 1 (-1) theme.flavor;
-      };
+      userChrome = mkDefault (importFlavors "userChrome.css");
+      userContent = mkDefault (importFlavors "userContent.css");
 
       # Zen rewrites search.json.mozlz4, so it is always replaced.
       search = {
@@ -86,7 +111,17 @@ in
         "network.trr.uri" = "https://dns.quad9.net/dns-query";
         "network.trr.custom_uri" = "https://dns.quad9.net/dns-query";
         "signon.rememberSignons" = false;
+        "zen.view.window.scheme" = 2; # Follow the OS (0 is dark, 1 is light).
       };
     };
   };
+
+  home.file = lib.listToAttrs (
+    map (
+      f:
+      lib.nameValuePair "${zen.profilesPath}/${zen.profiles.default.path}/chrome/catppuccin-${f}" {
+        source = "${catppuccin}/themes/${f}/Mauve";
+      }
+    ) flavors
+  );
 }
