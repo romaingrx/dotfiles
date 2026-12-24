@@ -86,7 +86,8 @@ in
   };
 
   # The Herdr terminals of the admin dev box. The Herdr app itself has no local echo.
-  programs.zsh.shellAliases.admin-devbox = "mosh tl-admin-devbox-ts -- .local/bin/hc";
+  # Without remote-ip=remote, mosh opens its own SSH connection instead of sharing one.
+  programs.zsh.shellAliases.admin-devbox = "mosh --experimental-remote-ip=remote tl-admin-devbox-ts -- .local/bin/hc";
 
   programs.ssh.settings = {
     "tl-devbox" = devboxHost "regular";
@@ -95,5 +96,13 @@ in
     # The same boxes over Tailscale, for mosh: its UDP can't ride the SSM tunnel.
     "tl-devbox-ts" = tailscaleHost "devbox-romain-graux";
     "tl-admin-devbox-ts" = tailscaleHost "devbox-romain";
+
+    # A new connection takes about 15 round trips to Oregon, plus the AWS calls through
+    # SSM. Later logins share the first one.
+    "tl-*" = {
+      ControlMaster = "auto";
+      ControlPath = "~/.ssh/control-%C";
+      ControlPersist = "8h";
+    };
   };
 }
