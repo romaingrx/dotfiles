@@ -14,7 +14,7 @@ Apply when a measured slowness must be traced and improved against a baseline.
    5. Do it when they're not looking.
    6. Do it concurrently.
    7. Do it cheaper.
-4. Plan the fix from the trace. Delegate implementation to a fresh subagent with a specific scope. Review the diff. Verify each attempt before trying the next (`principles/sequence-verifiable-units.md`).
+4. Plan the fix from the trace. Delegate only a large, separable fix, with a specific scope, and review its diff. Verify each attempt before trying the next (`principles/sequence-verifiable-units.md`).
 5. Capture a post-fix trace under the same conditions as the baseline.
 6. Parse and compare the artifacts (JSON to sqlite, diff). "Inconclusive" or wrong-surface is not a pass. Flag it.
 7. Cite the measurement in the PR, in `before -> after` form with its unit.

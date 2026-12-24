@@ -42,7 +42,11 @@ The repository's own rules win over this skill: a PR template
      numbers with **benchmark-checklist** first.
 5. Write the body below to a file and open the PR as a draft:
    `gh pr create --draft --title "<title>" --body-file <file>`. Use a
-   Conventional Commits title when the repo's history does.
+   Conventional Commits title when the repo's history does. If `gh pr` fails
+   with a GraphQL error (Claude Code cloud sessions), use REST instead:
+   `gh api repos/<owner>/<repo>/pulls -f title=... -f head=<branch> -f base=<base> -F body=@<file> -F draft=true`,
+   and `gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -F body=@<file>` to edit
+   the body.
 6. Host images on an orphan `pr-assets` branch, so nothing needs uploading.
    Commit the files under `<pr-number>/` and push:
    ```sh

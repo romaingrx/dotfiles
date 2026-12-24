@@ -2,7 +2,7 @@
 
 Apply when the task adds or changes behavior, built from a named data shape.
 
-**You own the design. Plan, review, verify.** Delegate implementation. Stay in the lead.
+**You own the design. Plan, review, verify.** Write the code yourself, or delegate it when it splits into separable pieces.
 
 1. Run the **how** skill over the affected subsystem.
 2. Name the data shape and its organizing structure before any logic (`principles/model-the-domain.md`, `principles/foundational-thinking.md`): a state machine over scattered booleans, a table or registry over branching, a typed model over repeated shape assumptions. If the shape crosses a function boundary, sketch two or three candidate shapes and compare them before you pick one.
@@ -11,7 +11,7 @@ Apply when the task adds or changes behavior, built from a named data shape.
    - **Independent workstreams.** Disjoint files, services, or layers parallelize. Shared writes serialize.
    - **Shared mutable state.** Default to splitting the target (`principles/separate-before-serializing-shared-state.md`). Serialize only for real invariants.
    - **Smallest safe decomposition.** If one worker is best, name why.
-4. Delegate code-writing to a fresh subagent with a specific scope: file paths, the named data shape, and success criteria. The gain is review separation, so do not skip it to save lines. Keep a comment only for a non-obvious why. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
+4. Write the code. Delegate a piece to a fresh subagent only when it stands on its own and is large enough to repay a full brief: file paths, the named data shape, and success criteria. Keep a comment only for a non-obvious why. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
 5. Verify on the real surface yourself (`principles/prove-it-works.md`). Drive it yourself (browser, simulator, or CLI, with whatever tools your harness provides). "Inconclusive" or wrong-surface is not a pass. Flag it.
 6. Rebase into small, ordered commits (`principles/sequence-verifiable-units.md`), building, verifying, and committing each unit before the next. Stack follow-ups.
 7. If the design is contested, run the **adversarial-review** skill before shipping.

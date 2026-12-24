@@ -29,6 +29,25 @@ Keep `claude/output-styles/` free of files that are not styles. Claude Code
 reads every `.md` in that directory as one, so a `README.md` there would appear
 in the `/config` picker as a style named "README".
 
+## Writing a skill
+
+From [Anthropic's skill authoring guide](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices):
+
+- The description decides when a skill is used, and every session loads it. Write it in the third
+  person, say what the skill does, then "Use when" with the words the user would say. The limit is
+  1,024 characters.
+- Write only what an agent does not know already. Keep `SKILL.md` under 500 lines and move detail to
+  files that it links directly, with a table of contents in one over 100 lines.
+- Say what to do and why, at normal volume. Capitals and "always" make current models over-apply a
+  rule.
+- Number the steps only where the order matters. Give one default, not a list of options.
+- Name a subagent only for work that is large and separable. An unconditional "delegate" costs a
+  second read of the same files.
+- Try the skill on a real task in a new session before you rely on it.
+
+`/doctor prompt-audit agents/skills/<name>` in Claude Code checks one for text written for older
+models.
+
 ## Hosts without home-manager
 
 `sync.sh` makes the same skill links on hosts that do not run the flake, such as
