@@ -42,7 +42,8 @@ done with the laptop, revoke the subkey on goddard (`gpg --edit-key`, `key N`,
 
 1. AWS: `aws configure sso` with profile name `tl` (it is the default via
    `AWS_PROFILE`), then `aws sso login`.
-2. Dev box: `ssh tl-devbox` finds the running box by its `owner-email` tag, read
+2. Dev box: `ssh tl-devbox` goes over Tailscale when the box answers there. If not,
+   it goes through AWS and finds the running box by its `owner-email` tag, read
    from the SSO session, so the SSH config survives a rebuild. Add
    `~/.ssh/tl-devbox.pub` to the box's `authorized_keys` first; after a rebuild,
    add it again and run `ssh-keygen -R tl-devbox` (new host key).
@@ -50,8 +51,9 @@ done with the laptop, revoke the subkey on goddard (`gpg --edit-key`, `key N`,
    `git clone https://github.com/romaingrx/dotfiles ~/.dotfiles && ~/.dotfiles/devcontainer.sh devbox`,
    then put your work email in `~/.config/git/work.gitconfig` (`[user] email = ...`).
 3. Tailscale: sign in with the work account and turn on Tailscale DNS.
-   `mosh tl-devbox-ts` reaches the box over Tailscale (`devbox-romain-graux`);
-   after a rebuild, run `ssh-keygen -R devbox-romain-graux`, and if the box
+   `devbox` and `admin-devbox` open each box's Herdr terminals with mosh, which
+   shows what you type without waiting for the box. The regular box is
+   `devbox-romain-graux` there: after a rebuild, run `ssh-keygen -R devbox-romain-graux`, and if the box
    rejoined as `devbox-romain-graux-1`, remove the old machine in the Tailscale admin.
 4. Open OrbStack once so it links `docker` (see `modules/darwin/orbstack.nix`).
 5. Install the `tl` CLIs by hand and sign in.

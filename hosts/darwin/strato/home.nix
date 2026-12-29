@@ -7,12 +7,17 @@ let
 
   # Resolve a running dev box by its owner-email tag (the SSO session name) and its
   # devbox-tier tag, since a rebuild changes its instance ID.
-  # Usage: tl-devbox-proxy <port> <regular|admin>
+  # Tailscale is faster than SSM, so take it when the box answers there.
+  # Usage: tl-devbox-proxy <port> <regular|admin> <tailscale name>
   devboxProxy = pkgs.writeShellScript "tl-devbox-proxy" ''
     set -euo pipefail
     export PATH="${pkgs.ssm-session-manager-plugin}/bin:$PATH"
     port="$1"
     tier="$2"
+    if /usr/bin/nc -z -G 3 "$3" "$port" 2>/dev/null; then
+      # Not nc: without nodelay, each key waits about 160 ms longer.
+      exec ${pkgs.socat}/bin/socat - "TCP:$3:$port,nodelay"
+    fi
 
     # Refuse a login that resolved to another account than the profile names.
     expected=$(${aws} configure get sso_account_id)
@@ -39,16 +44,22 @@ let
       --document-name AWS-StartSSHSession --parameters "portNumber=$port"
   '';
 
-  devboxHost = tier: {
+  devboxHost = tier: hostName: {
     User = "ubuntu";
     IdentityFile = "~/.ssh/tl-devbox";
     # The key has a passphrase and lives in gpg-agent. Name the agent here so that
     # background services without SSH_AUTH_SOCK (herdr-core) can reconnect too.
     IdentityAgent = "~/.gnupg/S.gpg-agent.ssh";
-    ProxyCommand = "${devboxProxy} %p ${tier}";
+    # In its own session, or closing the first window would hang up the proxy and every
+    # login that shares its connection.
+    ProxyCommand = "${pkgs.util-linux}/bin/setsid ${devboxProxy} %p ${tier} ${hostName}";
     ServerAliveInterval = "30";
     ServerAliveCountMax = "3";
   };
+
+  # The boxes' names on the tailnet.
+  regularName = "devbox-romain-graux";
+  adminName = "devbox-romain";
 
   tailscaleHost = hostName: {
     HostName = hostName;
@@ -85,20 +96,23 @@ in
     };
   };
 
-  # The Herdr terminals of the admin dev box. The Herdr app itself has no local echo.
+  # The Herdr terminals of each dev box. The Herdr app itself has no local echo.
   # Without remote-ip=remote, mosh opens its own SSH connection instead of sharing one.
-  programs.zsh.shellAliases.admin-devbox = "mosh --experimental-remote-ip=remote tl-admin-devbox-ts -- .local/bin/hc";
+  programs.zsh.shellAliases = {
+    admin-devbox = "mosh --experimental-remote-ip=remote tl-admin-devbox-ts -- .local/bin/hc";
+    devbox = "mosh --experimental-remote-ip=remote tl-devbox-ts -- .local/bin/hc";
+  };
 
   programs.ssh.settings = {
-    "tl-devbox" = devboxHost "regular";
-    "tl-admin-devbox" = devboxHost "admin";
+    "tl-devbox" = devboxHost "regular" regularName;
+    "tl-admin-devbox" = devboxHost "admin" adminName;
 
-    # The same boxes over Tailscale, for mosh: its UDP can't ride the SSM tunnel.
-    "tl-devbox-ts" = tailscaleHost "devbox-romain-graux";
-    "tl-admin-devbox-ts" = tailscaleHost "devbox-romain";
+    # The same boxes over Tailscale only, for mosh: its UDP can't ride the SSM tunnel.
+    "tl-devbox-ts" = tailscaleHost regularName;
+    "tl-admin-devbox-ts" = tailscaleHost adminName;
 
-    # A new connection takes about 15 round trips to Oregon, plus the AWS calls through
-    # SSM. Later logins share the first one.
+    # A new connection takes about 15 round trips to Oregon, plus the AWS calls when it
+    # goes through SSM. Later logins share the first one.
     "tl-*" = {
       ControlMaster = "auto";
       ControlPath = "~/.ssh/control-%C";
