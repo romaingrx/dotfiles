@@ -15,7 +15,8 @@ let
     port="$1"
     tier="$2"
     if /usr/bin/nc -z -G 3 "$3" "$port" 2>/dev/null; then
-      exec /usr/bin/nc "$3" "$port"
+      # Not nc: without nodelay, each key waits about 160 ms longer.
+      exec ${pkgs.socat}/bin/socat - "TCP:$3:$port,nodelay"
     fi
 
     # Refuse a login that resolved to another account than the profile names.
