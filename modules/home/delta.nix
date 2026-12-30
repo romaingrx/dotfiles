@@ -86,7 +86,11 @@ in
 
           timers.delta-runner-watchdog = {
             Unit.Description = "Check the Delta runner every minute";
-            Timer.OnCalendar = "minutely";
+            Timer = {
+              OnCalendar = "minutely";
+              # systemd may otherwise fire up to a minute late, which leaves a stuck runner offline longer.
+              AccuracySec = "1s";
+            };
             Install.WantedBy = [ "timers.target" ];
           };
         };
