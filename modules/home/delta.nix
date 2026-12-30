@@ -3,7 +3,7 @@
 #
 # With `dotfiles.delta.runner` set, the machine also serves Delta turns under that name
 # (`delta runner serve`). The runner can lose Delta Cloud and stay offline without exiting,
-# so a timer restarts it once its journal says it has been offline for 5 minutes.
+# so a timer restarts it once its journal says it has been offline for 2 minutes.
 # Sign in once with `delta auth login`.
 {
   config,
@@ -38,8 +38,8 @@ let
     name = "delta-runner-watchdog";
     text = ''
       last=$(journalctl --user --unit=delta-runner --grep='Runner is (on|off)line' --lines=1 --output=short-unix --quiet --no-pager)
-      if [[ $last == *"Runner is offline"* ]] && (($(date +%s) - ''${last%%.*} >= 300)); then
-        echo "delta runner offline for 5 minutes, restarting it"
+      if [[ $last == *"Runner is offline"* ]] && (($(date +%s) - ''${last%%.*} >= 120)); then
+        echo "delta runner offline for 2 minutes, restarting it"
         systemctl --user restart delta-runner
       fi
     '';
