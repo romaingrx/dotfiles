@@ -1,0 +1,12 @@
+#!/bin/bash
+# Runs treadmill.swift, compiling it again only when it has changed.
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+cache="$HOME/.cache/treadmill"
+if [[ ! -x "$cache/treadmill" || "$here/treadmill.swift" -nt "$cache/treadmill" ]]; then
+  mkdir -p "$cache"
+  # Apple's compiler: it comes with the Command Line Tools.
+  /usr/bin/swiftc -O -target arm64-apple-macosx14.0 "$here/treadmill.swift" -o "$cache/treadmill.$$"
+  mv "$cache/treadmill.$$" "$cache/treadmill"
+fi
+exec "$cache/treadmill" "$@"

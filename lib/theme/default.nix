@@ -4,8 +4,8 @@
 # Apps with an official Catppuccin port (tmux, Neovim, hunk) only
 # take the flavor name. The rest read hex values from `palette`. Fragments that
 # an editable config in config/ sources are written to ~/.config/theme/.
-# Ghostty is the exception: it switches between latte and mocha by itself to
-# follow the OS light/dark appearance.
+# Ghostty and Zen are the exceptions: they switch between latte and mocha by
+# themselves to follow the OS light/dark appearance.
 let
   flavor = "mocha";
   palette = (import ./catppuccin.nix).${flavor};
