@@ -5,10 +5,14 @@
 #
 # Spaces and containers are not declared: they are made in Zen and kept per
 # machine. A space declared here would get its container reset on every switch.
-{ lib, inputs, ... }:
+{
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   inherit (lib) mkDefault;
-  theme = import ../../../lib/theme;
   defaults = lib.mapAttrs (_: mkDefault);
 
   # Extensions to force-install, by extension ID, as their AMO slug.
@@ -17,6 +21,22 @@ let
     "{d634138d-c276-4fc8-924b-40a0ea21d284}" = "1password-x-password-manager";
     "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = "vimium-ff";
   };
+
+  # Zen follows the OS appearance by itself, and each Catppuccin stylesheet only
+  # applies in its own mode, so import a light and a dark one. The flake's
+  # preset installs a single flavor and locks Zen to it; reuse only its pin.
+  catppuccin = pkgs.fetchFromGitHub {
+    inherit ((lib.importJSON "${inputs.zen-browser}/sources.json").addons.catppuccin)
+      owner
+      repo
+      rev
+      hash
+      ;
+  };
+  importCatppuccin = file: ''
+    @import "file://${catppuccin}/themes/Latte/Mauve/${file}";
+    @import "file://${catppuccin}/themes/Mocha/Mauve/${file}";
+  '';
 in
 {
   imports = [ inputs.zen-browser.homeModules.beta ];
@@ -66,11 +86,19 @@ in
       isDefault = true;
 
       presets.betterfox.enable = mkDefault true;
-      presets.catppuccin = defaults {
-        enable = true;
-        # lib/theme says "mocha"; the preset wants "Mocha".
-        flavor = lib.toUpper (lib.substring 0 1 theme.flavor) + lib.substring 1 (-1) theme.flavor;
-      };
+      userChrome = mkDefault ''
+        ${importCatppuccin "userChrome.css"}
+        /* Catppuccin does not paint the window frame: match the sidebar. */
+        .zen-browser-generic-background::after {
+          background: var(--zen-themed-toolbar-bg) !important;
+          opacity: 1 !important;
+        }
+        /* No box around the space switcher. */
+        #zen-workspaces-button {
+          background: transparent !important;
+        }
+      '';
+      userContent = mkDefault (importCatppuccin "userContent.css");
 
       # Zen rewrites search.json.mozlz4, so it is always replaced.
       search = {
@@ -86,6 +114,9 @@ in
         "network.trr.uri" = "https://dns.quad9.net/dns-query";
         "network.trr.custom_uri" = "https://dns.quad9.net/dns-query";
         "signon.rememberSignons" = false;
+        # Text follows the OS appearance, not the color of the space, which the
+        # userChrome above covers.
+        "zen.theme.use-system-colors" = true;
       };
     };
   };
